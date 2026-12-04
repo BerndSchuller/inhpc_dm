@@ -133,17 +133,53 @@ export class TreeFinderWidget extends DragDropWidget {
       });
     });
   }
+
+  //moving the columns per drag and drop in the tabel
   protected move(mimeData: MimeData, target: HTMLElement): Drag.DropAction {
-    const source = mimeData.getData(TABLE_HEADER_MIME) as (keyof ContentsProxy.IJupyterContentRow);
+    /*const source = mimeData.getData(TABLE_HEADER_MIME) as (keyof ContentsProxy.IJupyterContentRow);
     const dest = target.innerText as (keyof ContentsProxy.IJupyterContentRow);
     void this._reorderColumns(source, dest);
     void this.nodeInit();
+    return "move";*/
+
+    const source = String(
+      mimeData.getData(TABLE_HEADER_MIME) ?? ""
+    ).trim();
+
+    const dest = this.getColumnName(target);
+
+    if(!source || !target || source === dest){
+      return "none";
+    }
+
+// make sure reoderColumns and nodeInit (both async) are not running on the same time, but one after another
+    void this._reorderColumns(
+      source as (keyof ContentsProxy.IJupyterContentRow),
+      dest as (keyof ContentsProxy.IJupyterContentRow)
+    ).then(
+      () => this.nodeInit()
+    ).catch(reason => {
+      console.log("Column reoder fail", String(reason));
+    });
     return "move";
   }
 
   protected addMimeData(handle: HTMLElement, mimeData: MimeData): void {
-    const columnName = handle.innerText;
-    mimeData.setData(TABLE_HEADER_MIME, columnName);
+    //const columnName = handle.innerText;
+    const columnName = this.getColumnName(handle);
+    if(columnName)
+      mimeData.setData(TABLE_HEADER_MIME, columnName);
+  }
+
+  //returns the name of the column - not depending on .innerText for column names anymore
+  private getColumnName(element: HTMLElement): string | undefined
+  {
+    const header = element.closest("th") ?? element;
+
+    return header
+      .querySelector<HTMLElement>("span.tf-header-name")
+      ?.textContent
+      ?.trim();
   }
 
   protected getDragImage(handle: HTMLElement): HTMLElement | null {
