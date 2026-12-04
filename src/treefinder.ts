@@ -349,7 +349,6 @@ export class TreeFinderWidget extends DragDropWidget {
         this.evtKeydown(event as KeyboardEvent);
         break;
       case "dragenter":
-        this.evtNativeDragOverEnter(event as DragEvent);
       case "dragover":
         this.evtNativeDragOverEnter(event as DragEvent);
         break;
@@ -394,7 +393,7 @@ export class TreeFinderWidget extends DragDropWidget {
     super.onBeforeDetach(msg);
     const node = this.node;
     node.removeEventListener("keydown", this);
-    node.removeEventListener("dragover", this);
+    node.removeEventListener("dragenter", this);
     node.removeEventListener("dragover", this);
     node.removeEventListener("dragleave", this);
     node.removeEventListener("dragend", this);
