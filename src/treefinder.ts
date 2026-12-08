@@ -306,8 +306,14 @@ export class TreeFinderWidget extends DragDropWidget {
 
         // Add "loading" indicator for folders that are fetching children
         if (nameElement) {
+          let content;
           const meta = grid.getMeta(rowHeader);
-          const content = meta?.y ? this.model?.contents[meta.y] : undefined;
+          if(meta.y !== undefined && meta.y !== null)
+          {
+            content = this.model?.contents[meta.y];
+          }else{
+            content = undefined;
+          }
           if (content) {
             rowHeader.classList.toggle("jfs-mod-loading", !!nameElement && (this._expanding.get(content.pathstr) || 0) > 0);
           }
@@ -606,7 +612,7 @@ export class TreeFinderWidget extends DragDropWidget {
     if (row) {
       const grid = this.node.querySelector("tree-finder-grid") as TreeFinderGridElement<ContentsProxy.IJupyterContentRow>;
       const metadata = grid.getMeta(row.querySelector("th")!);
-      if (metadata.y) {
+    if (metadata.y !== undefined && metadata.y !== null) {
         target = this.model!.contents[metadata.y];
       }
     }
